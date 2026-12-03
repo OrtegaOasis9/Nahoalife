@@ -50,6 +50,9 @@
   h1 { margin:0; line-height:1; letter-spacing:-.03em; color:var(--ink); font-size:7vw; white-space:nowrap;
     text-shadow:0 1px 0 rgba(255,235,200,.35); }
   h1 .a { font-weight:800; }
+  .beam { gap:3vw; }
+  .beamtag { font-family:'DM Mono', monospace; font-size:clamp(9px, 1.05vw, 15px); font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+    line-height:1.55; color:var(--ink); opacity:.82; padding-left:2.2vw; border-left:1.5px solid rgba(20,15,11,.5); white-space:nowrap; }
   h1 .b { font-family:'Instrument Serif', Georgia, serif; font-style:italic; font-weight:400; font-size:1.12em; letter-spacing:-.01em; color:#5a1712; }
 
   /* ---- intro under the photo ---- */
@@ -122,6 +125,7 @@
     .photo { aspect-ratio:1/1; }
     .photo img { object-position:25% 50%; }
     h1 { font-size:11vw; }
+    .beamtag { font-size:2.1vw; letter-spacing:.1em; padding-left:3vw; }
     .month { grid-template-columns:1fr; gap:14px; padding:28px 0; }
     .mlabel { position:static; display:flex; align-items:baseline; gap:12px; }
     .mlabel .m { font-size:48px; }
@@ -147,12 +151,11 @@
       <a class="mark" href="/">nahoa life</a>
       <div data-sitenav data-tapin="off"></div>
     </header>
-    <div class="beam"><h1><span class="a">the</span> <span class="b">rollout</span></h1></div>
+    <div class="beam"><h1><span class="a">the</span> <span class="b">rollout</span></h1><div class="beamtag">prepared for Biz 3<br>confidential</div></div>
   </section>
 
   <div class="wrap">
     <section class="hero">
-      <span class="for">prepared for Biz 3 · confidential</span>
       <div class="deck" id="deck">
         <div class="dstats">
           <div class="dstat"><b>10</b><span>new songs</span></div>
