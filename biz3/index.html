@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nahoa Life — The Rollout (Biz 3 draft)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Nahoa Life — upcoming release rollout, Dec 2026 to Jun 2027.">
+<link rel="preload" as="image" href="img/rollout-header.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/sitenav.css">
+<style>
+  :root { --paper:#F1ECE2; --ink:#140F0B; --butter:#F3D36B; --cherry:#C8322B; --line:rgba(241,236,226,.18); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--ink); color:var(--paper); }
+  body { font-family:'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+
+  /* ---- backdrop: plain ink with a warm glow + grain, so the bunk photo is the only image ---- */
+  .leak { position:fixed; inset:0; pointer-events:none; mix-blend-mode:screen; z-index:0;
+    background:radial-gradient(circle at 15% 30%, rgba(214,160,92,.22), transparent 45%),
+               radial-gradient(circle at 90% 80%, rgba(200,50,43,.18), transparent 45%); }
+  .grain { position:fixed; inset:0; pointer-events:none; opacity:.14; mix-blend-mode:overlay; z-index:0;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .vignette { position:fixed; inset:0; pointer-events:none; z-index:0; background:radial-gradient(ellipse at center, transparent 40%, rgba(10,6,4,.8) 100%); }
+
+  /* ---- layout ---- */
+  .wrap { position:relative; z-index:2; max-width:1120px; margin:0 auto; padding:0 clamp(18px, 4vw, 48px) 64px; }
+  .mono { font-family:'DM Mono', monospace; }
+
+  /* ---- header photo: the bunk-bed wall; the title sits on the wood beam ---- */
+  .photo { position:relative; z-index:2; width:100%; aspect-ratio:1600/971; overflow:hidden; background:var(--ink); }
+  .photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .photo::before { content:""; position:absolute; inset:0 0 auto; height:22%; z-index:1; pointer-events:none;
+    background:linear-gradient(rgba(10,6,4,.55), transparent); }
+  .photo::after { content:""; position:absolute; inset:auto 0 0; height:12%; z-index:1; pointer-events:none;
+    background:linear-gradient(transparent, rgba(20,15,11,.9)); }
+  header { position:absolute; z-index:3; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; gap:16px;
+    padding:20px clamp(18px, 4vw, 48px); }
+  .mark { font-family:'DM Mono', monospace; font-size:14px; letter-spacing:.06em; text-decoration:none; opacity:.9; }
+  /* the beam runs from ~76% to ~90% of the photo's height */
+  .beam { position:absolute; z-index:2; left:0; right:0; top:75.5%; height:14.5%; display:flex; align-items:center; padding:0 4vw; }
+  h1 { margin:0; line-height:1; letter-spacing:-.03em; color:var(--ink); font-size:7vw; white-space:nowrap;
+    text-shadow:0 1px 0 rgba(255,235,200,.35); }
+  h1 .a { font-weight:800; }
+  h1 .b { font-family:'Instrument Serif', Georgia, serif; font-style:italic; font-weight:400; font-size:1.12em; letter-spacing:-.01em; color:#5a1712; }
+
+  /* ---- intro under the photo ---- */
+  .hero { padding:clamp(28px, 5vw, 56px) 0 clamp(40px, 7vw, 72px); }
+  .for { display:inline-block; font-family:'DM Mono', monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    padding:7px 14px; border-radius:999px; border:1.5px solid rgba(241,236,226,.5); background:rgba(20,15,11,.3); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .lede { max-width:560px; margin:28px 0 0; font-size:clamp(17px, 2vw, 20px); line-height:1.5; opacity:.92; }
+  /* ---- music player (stats live in its top strip) ---- */
+  .deck { margin-top:40px; max-width:760px; border:1px solid var(--line); border-radius:22px; overflow:hidden;
+    background:rgba(20,15,11,.6); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .dstats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1px; background:var(--line); border-bottom:1px solid var(--line); }
+  .dstat { padding:14px 18px; background:rgba(20,15,11,.75); }
+  .dstat b { display:block; font-weight:800; font-size:clamp(22px, 3.2vw, 30px); letter-spacing:-.02em; }
+  .dstat span { font-family:'DM Mono', monospace; font-size:11px; letter-spacing:.06em; opacity:.75; }
+  .now { display:flex; align-items:center; gap:16px; padding:20px 20px 16px; }
+  .ctl { display:flex; align-items:center; gap:8px; flex:none; }
+  .ctl button { border:none; cursor:pointer; display:grid; place-items:center; border-radius:50%; transition:transform .15s, background .2s; }
+  .ctl .skip { width:36px; height:36px; background:transparent; color:var(--paper); opacity:.8; }
+  .ctl .skip:hover { opacity:1; background:rgba(241,236,226,.1); }
+  .ctl .big { width:56px; height:56px; background:var(--paper); color:var(--ink); }
+  .ctl .big:hover { transform:scale(1.06); background:var(--butter); }
+  .ctl svg { width:16px; height:16px; }
+  .ctl .big svg { width:20px; height:20px; }
+  .nowinfo { flex:1; min-width:0; }
+  .nowlabel { font-family:'DM Mono', monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; opacity:.6; }
+  .nowtitle { margin:4px 0 10px; font-weight:800; font-size:clamp(17px, 2.2vw, 21px); letter-spacing:-.01em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pbar { height:5px; border-radius:5px; background:rgba(241,236,226,.2); overflow:hidden; cursor:pointer; }
+  .pbar i { display:block; height:100%; width:0; background:var(--butter); }
+  .ptime { display:flex; justify-content:space-between; margin-top:6px; font-family:'DM Mono', monospace; font-size:11px; opacity:.7; }
+  .tracks { list-style:none; margin:0; padding:6px 8px 10px; border-top:1px solid var(--line); }
+  .tracks button { width:100%; display:grid; grid-template-columns:28px 1fr auto; gap:12px; align-items:center; text-align:left;
+    padding:10px 12px; border:none; border-radius:12px; background:transparent; color:var(--paper); font:inherit; font-size:15px; cursor:pointer; }
+  .tracks button:hover { background:rgba(241,236,226,.07); }
+  .tracks .n, .tracks .d { font-family:'DM Mono', monospace; font-size:12px; opacity:.6; }
+  .tracks .t { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tracks li.on button { background:rgba(243,211,107,.12); }
+  .tracks li.on .t { color:var(--butter); font-weight:500; }
+  .tracks li.on .n { color:var(--butter); opacity:1; }
+
+  /* ---- timeline ---- */
+  .month { display:grid; grid-template-columns:180px 1fr; gap:24px; padding:36px 0; border-top:1px solid var(--line); }
+  .mlabel { position:sticky; top:20px; align-self:start; }
+  .mlabel .m { font-family:'Instrument Serif', Georgia, serif; font-style:italic; font-size:64px; line-height:.9; color:var(--butter); }
+  .mlabel .y { font-family:'DM Mono', monospace; font-size:13px; opacity:.7; margin-top:6px; }
+  .songs { display:grid; gap:16px; }
+
+  .song { display:grid; grid-template-columns:148px 1fr; gap:20px; padding:16px; border-radius:20px;
+    background:rgba(20,15,11,.58); border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .cover { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; display:grid; place-items:center;
+    background:linear-gradient(135deg, rgba(243,211,107,.22), rgba(200,50,43,.22)), rgba(241,236,226,.06);
+    border:1px solid var(--line); }
+  .cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .cover .num { position:absolute; top:8px; left:10px; z-index:1; font-family:'DM Mono', monospace; font-size:12px; padding:2px 6px; border-radius:6px; background:rgba(20,15,11,.6); }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-family:'DM Mono', monospace; font-size:12px; }
+  .chip { padding:4px 10px; border-radius:999px; border:1px solid rgba(241,236,226,.4); }
+  .chip.date { background:var(--butter); color:var(--ink); border-color:var(--butter); font-weight:500; }
+  .chip.tba { border-style:dashed; }
+  .song h2 { margin:10px 0 2px; font-size:clamp(24px, 3vw, 32px); font-weight:800; letter-spacing:-.02em; line-height:1.05; }
+  .credit { font-family:'DM Mono', monospace; font-size:12px; opacity:.7; }
+  .blurb { margin:10px 0 14px; font-family:'Instrument Serif', Georgia, serif; font-size:19px; line-height:1.35; opacity:.85; }
+  .blurb.ph { font-style:italic; opacity:.55; }
+
+  /* ---- footer ---- */
+  footer { margin-top:24px; padding-top:32px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; font-family:'DM Mono', monospace; font-size:13px; line-height:1.7; }
+  footer .big { max-width:560px; font-family:'Instrument Serif', Georgia, serif; font-style:italic; font-size:34px; color:var(--butter); line-height:1.1; margin-bottom:6px; }
+  footer a { color:var(--paper); }
+
+  @media (max-width:760px) {
+    /* taller crop on phones; scaling by height keeps the beam at the same % */
+    .photo { aspect-ratio:1/1; }
+    .photo img { object-position:25% 50%; }
+    h1 { font-size:11vw; }
+    .month { grid-template-columns:1fr; gap:14px; padding:28px 0; }
+    .mlabel { position:static; display:flex; align-items:baseline; gap:12px; }
+    .mlabel .m { font-size:48px; }
+    .song { grid-template-columns:96px 1fr; gap:14px; padding:14px; }
+    .blurb { font-size:17px; }
+    .dstat { padding:12px; }
+    .dstat b { font-size:20px; }
+    .now { flex-direction:column; align-items:stretch; gap:14px; padding:18px 16px 14px; }
+    .ctl { justify-content:center; order:2; }
+    .tracks .t { white-space:normal; }
+    .tracks button { font-size:14px; }
+  }
+</style>
+</head>
+<body>
+  <div class="leak" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <section class="photo">
+    <img src="img/rollout-header.jpg" alt="Nahoa Life sitting on his top bunk in front of a wall of posters" width="1600" height="971">
+    <header>
+      <a class="mark" href="/">nahoa life</a>
+      <div data-sitenav data-tapin="off"></div>
+    </header>
+    <div class="beam"><h1><span class="a">the</span> <span class="b">rollout</span></h1></div>
+  </section>
+
+  <div class="wrap">
+    <section class="hero">
+      <span class="for">prepared for Biz 3 · confidential</span>
+      <p class="lede">[Intro placeholder — one or two lines on where Nahoa is right now and what this run of releases is about.]</p>
+      <div class="deck" id="deck">
+        <div class="dstats">
+          <div class="dstat"><b>10</b><span>new songs</span></div>
+          <div class="dstat"><b>Dec–Jun</b><span>release window</span></div>
+          <div class="dstat"><b>1+</b><span>release every month</span></div>
+        </div>
+        <div class="now">
+          <div class="ctl">
+            <button class="skip" type="button" data-act="prev" aria-label="Previous track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h2v12H3zM14 2.5v11L6 8z"/></svg></button>
+            <button class="big" type="button" data-act="play" aria-label="Play"></button>
+            <button class="skip" type="button" data-act="next" aria-label="Next track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2.5v11L10 8z"/></svg></button>
+          </div>
+          <div class="nowinfo">
+            <div class="nowlabel">now playing</div>
+            <div class="nowtitle"></div>
+            <div class="pbar"><i></i></div>
+            <div class="ptime"><span class="cur">0:00</span><span class="dur">–:––</span></div>
+          </div>
+        </div>
+        <ol class="tracks"></ol>
+      </div>
+    </section>
+
+    <main id="schedule">
+
+      <section class="month">
+        <div class="mlabel"><div class="m">Dec</div><div class="y">2026</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><img src="img/cover-dec.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">01</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Dec 2026</span><span class="chip">holiday release</span></div>
+              <h2>Forever Now</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb">Some people postpone happiness until eternal life later on. But Forever is not a future time to be awaited. We live in forever now. “I sang with a few angels just a few days ago / Heaven in Westwood, it rang of D’Angelo”</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="month">
+        <div class="mlabel"><div class="m">Jan</div><div class="y">2027</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><img src="img/cover-jan.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">02</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Jan 2027</span><span class="chip">single</span></div>
+              <h2>Works Of My Hands (feat. Eli G)</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb">I write of the world as someone who loves me solely for what I can do. Eli G and I lament this twisted, superficial sort of relationship. I entreat the world to “look past the works of my hands” to my own person. This song is to be released promptly at the beginning of 2027, to ride the momentum Eli G is gathering with his new album (300K+ first week streams).</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="month">
+        <div class="mlabel"><div class="m">Feb</div><div class="y">2027</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><img src="img/cover-feb.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">03</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Feb 2027</span><span class="chip">single</span></div>
+              <h2>Skin on My Hands</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb">It begins with a chant. Then an overdriven Wurlitzer (acting as a lead synth) comes in with drums and 808s; I rap proudly of my being Chinese and Puerto Rican in the first verse, and I rap from my Popo’s (mother’s mother’s) perspective in the second. I bring in acoustic pianos, actual (non-wurlitzer) synths, hand percussion, and grand strings before steering the song into its ending. The climax of the song is a full-on, danceable Latin celebration of heritage and life. A choir sings of advice my abuela, who had nearly a dozen heroin-addicted brothers, gave me to keep my blood clean. The song manages to be spiritual, intense, and pure.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="month">
+        <div class="mlabel"><div class="m">Mar</div><div class="y">2027</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><img src="img/cover-mar.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">04</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Mar 2027</span><span class="chip">single</span></div>
+              <h2>felt nothing</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb">On absences of feeling, from indifference to apathy. So many songs are about an emotional overflow: I try to capture a sense of compassionate numbness–I do love, but much of the time I don’t feel romance, hope, or God.</p>
+            </div>
+          </article>
+          <article class="song">
+            <div class="cover"><img src="img/cover-mar.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">05</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Mar 2027</span><span class="chip">single</span></div>
+              <h2>Navy Blue 11/12/2026</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb">In contrast to the various reflections of “felt nothing,” this song recalls one strange feeling on one specific day: November 12, 2026. I felt distinctly that I was going to die that day. How do you travel alone when you expect to die? Who do you tell about your premonition when you barely believe it yourself? How do you try to keep your life while surrendering it?</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="month">
+        <div class="mlabel"><div class="m">Apr</div><div class="y">2027</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><img src="img/cover-apr.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">06</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Apr 2027</span><span class="chip">single</span></div>
+              <h2>Ballad for Nick Drake</h2>
+              <div class="credit">prod. Brizzy Danks</div>
+              <p class="blurb">It seems like most of my musical heroes live sorrowful, short lives. It’s barely even a surprise when an artist dies prematurely or violently. I will be great. I will be one of the greats. And I will be an exception to the standard of great artists who die young and get overlooked quickly. Is that foolish of me to say? Is it arrogance?</p>
+            </div>
+          </article>
+          <article class="song">
+            <div class="cover"><img src="img/cover-apr.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">07</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Apr 2027</span><span class="chip">single</span></div>
+              <h2>No Longer Do I Tussle With My Hair</h2>
+              <div class="credit">prod. Brizzy Danks</div>
+              <p class="blurb">When I decided to embrace my naturally curly hair instead of combing it out, it was at once a simple, obvious fix and a deeply meaningful symbol of maturation. I don’t fight my hair, and neither do I fight God, myself, or anything else that ought to just be accepted. Some of my songs are complicated and conflicted; this piece, though still abstract at points, is overall a sweet, grateful meditation on my growth and peace.</p>
+            </div>
+          </article>
+          <article class="song">
+            <div class="cover"><img src="img/cover-apr.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">08</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Apr 2027</span><span class="chip">single</span></div>
+              <h2>Trap Music</h2>
+              <div class="credit">prod. Brizzy Danks</div>
+              <p class="blurb">Having been raised on bands such as A Tribe Called Quest and The Roots as opposed to acts such as Future and Travis Scott, I looked down the latter. But day-to-day, I found myself playing and enjoying trap music. I became aware that my condescending attitude was nothing more than snobbery. Trap can be dope if the artist is dope, and I think I’m dope, so I might as well have fun making a dope trap banger (that scratches the trap “itch” while still being characteristically conscious).</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="month">
+        <div class="mlabel"><div class="m">May</div><div class="y">2027</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><img src="img/cover-next.jpg" alt="Nahoa Life — cover photo" loading="lazy" width="700" height="700"><span class="num">09</span></div>
+            <div>
+              <div class="meta"><span class="chip date">May 2027</span><span class="chip">single</span></div>
+              <h2>Don't Talk</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb">“Don’t talk over the music, please” is addressed to all who don’t respect art, especially AI tech executives who talk senselessly of art as an inefficient burden. “Don’t talk over the silence, either” is addressed to all who cannot bear to be quiet, especially particular friends of mine who constantly feed themselves a stream of stimuli. I am pointing a finger, but I am above neither party. The finger is also pointed at myself. This is not a hip-hop track (although there is a hip-hop part in the bridge).</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="month">
+        <div class="mlabel"><div class="m">Jun</div><div class="y">2027</div></div>
+        <div class="songs">
+          <article class="song">
+            <div class="cover"><span class="num">10</span></div>
+            <div>
+              <div class="meta"><span class="chip date">Jun 2027</span><span class="chip">single</span></div>
+              <h2>Naked</h2>
+              <div class="credit">prod. Nahoa Life</div>
+              <p class="blurb ph">[Description coming soon]</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>
+        <div class="big">let's release wonderful music and build a wonderful audience</div>
+        <div>nahoalifemusic@gmail.com</div>
+      </div>
+      <div>
+        <div><a href="/epk/">full press kit →</a></div>
+        <div><a href="/">nahoalife.com</a></div>
+      </div>
+    </footer>
+  </div>
+
+<script>
+/* Music player: tracks in the same order as the release folder (1–7). Titles are the file names. */
+(function () {
+  const TRACKS = [
+    { src: 'audio/01.mp3', title: '"Skin On My Hands" (missing 808s and final master)', len: '3:28' },
+    { src: 'audio/02.mp3', title: '"Felt Nothing"', len: '3:01' },
+    { src: 'audio/03.mp3', title: '"Those Eyes" (no bridge ending)', len: '3:01' },
+    { src: 'audio/04.mp3', title: '"naked." demo (2nd verse unfinished)', len: '2:53' },
+    { src: 'audio/05.mp3', title: '"Works of My Hands (feat. Eli G)" unmixed', len: '3:23' },
+    { src: 'audio/06.mp3', title: '"Ballad for Nick Drake"', len: '3:50' },
+    { src: 'audio/07.mp3', title: '"No Longer Do I Tussle With My Hair" unmixed', len: '2:05' }
+  ];
+  const PLAY = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>';
+  const fmt = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '–:––';
+  const deck = document.getElementById('deck');
+  const list = deck.querySelector('.tracks'), big = deck.querySelector('[data-act=play]');
+  const titleEl = deck.querySelector('.nowtitle'), fill = deck.querySelector('.pbar i'), bar = deck.querySelector('.pbar');
+  const cur = deck.querySelector('.cur'), dur = deck.querySelector('.dur');
+  const a = new Audio(); a.preload = 'metadata';
+  let i = 0;
+
+  TRACKS.forEach((t, n) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="n">' + String(n + 1).padStart(2, '0') + '</span><span class="t"></span><span class="d">' + t.len + '</span>';
+    b.querySelector('.t').textContent = t.title;
+    b.addEventListener('click', () => { if (n === i && a.src) { a.paused ? a.play() : a.pause(); } else { load(n); a.play(); } });
+    li.appendChild(b); list.appendChild(li);
+  });
+
+  function load(n) {
+    i = (n + TRACKS.length) % TRACKS.length;
+    a.src = TRACKS[i].src;
+    titleEl.textContent = TRACKS[i].title;
+    dur.textContent = TRACKS[i].len; cur.textContent = '0:00'; fill.style.width = '0';
+    list.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === i));
+  }
+  const show = () => { cur.textContent = fmt(a.currentTime); if (isFinite(a.duration)) dur.textContent = fmt(a.duration);
+    fill.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; };
+  const setBtn = () => { big.innerHTML = a.paused ? PLAY : PAUSE; big.setAttribute('aria-label', a.paused ? 'Play' : 'Pause'); };
+
+  a.addEventListener('timeupdate', show); a.addEventListener('loadedmetadata', show);
+  a.addEventListener('play', setBtn); a.addEventListener('pause', setBtn);
+  a.addEventListener('ended', () => { if (i < TRACKS.length - 1) { load(i + 1); a.play(); } else { load(0); setBtn(); } });
+  big.addEventListener('click', () => a.paused ? a.play() : a.pause());
+  deck.querySelector('[data-act=prev]').addEventListener('click', () => { if (a.currentTime > 3) { a.currentTime = 0; return; } const p = !a.paused; load(i - 1); if (p) a.play(); });
+  deck.querySelector('[data-act=next]').addEventListener('click', () => { const p = !a.paused; load(i + 1); if (p) a.play(); });
+  bar.addEventListener('click', e => { if (a.duration) { const r = bar.getBoundingClientRect(); a.currentTime = (e.clientX - r.left) / r.width * a.duration; } });
+
+  load(0); setBtn();
+})();
+</script>
+<script src="/assets/sitenav.js" defer></script>
+</body>
+</html>
