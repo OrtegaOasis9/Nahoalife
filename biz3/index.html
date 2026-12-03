@@ -413,7 +413,7 @@
 
   a.addEventListener('timeupdate', show); a.addEventListener('loadedmetadata', show);
   a.addEventListener('play', setBtn); a.addEventListener('pause', setBtn);
-  a.addEventListener('ended', () => { load(i + 1); a.play(); });  /* keeps going, loops back to track 1 after the last song */
+  a.addEventListener('ended', () => { if (i < TRACKS.length - 1) { load(i + 1); a.play(); } else { load(0); setBtn(); } });
   big.addEventListener('click', () => a.paused ? a.play() : a.pause());
   deck.querySelector('[data-act=prev]').addEventListener('click', () => { if (a.currentTime > 3) { a.currentTime = 0; return; } const p = !a.paused; load(i - 1); if (p) a.play(); });
   deck.querySelector('[data-act=next]').addEventListener('click', () => { const p = !a.paused; load(i + 1); if (p) a.play(); });
